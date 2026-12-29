@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html><head><title>AegisPay Unified Portal</title></head><body>
+<h1>AegisPay Merchant Portal</h1>
+<button onclick="check('dev')">Check Dev</button>
+<button onclick="check('testing')">Check Testing</button>
+<button onclick="check('staging')">Check Staging</button>
+<script>
+function check(e){fetch('/'+e+'/api/status').then(r=>r.json()).then(d=>alert(JSON.stringify(d)));}
+</script>
+</body></html>
