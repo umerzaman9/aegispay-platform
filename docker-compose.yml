@@ -1,0 +1,33 @@
+name: aegispay
+x-api: &api
+  build: ./backend
+  command: node --watch server.js
+  volumes: ["./backend:/app", "/app/node_modules"]
+  networks: [aegis_net]
+  depends_on: { mysql: { condition: service_healthy } }
+  restart: unless-stopped
+services:
+  api-dev:
+    <<: *api
+    ports: ["127.0.0.1:3001:3001"]
+    environment: { APP_ENV: dev, PORT: 3001, DB_HOST: mysql, DB_NAME: aegis_dev, DB_PASSWORD: "${MYSQL_ROOT_PASSWORD}" }
+  api-testing:
+    <<: *api
+    ports: ["127.0.0.1:3002:3002"]
+    environment: { APP_ENV: testing, PORT: 3002, DB_HOST: mysql, DB_NAME: aegis_testing, DB_PASSWORD: "${MYSQL_ROOT_PASSWORD}" }
+  api-staging:
+    <<: *api
+    ports: ["127.0.0.1:3003:3003"]
+    environment: { APP_ENV: staging, PORT: 3003, DB_HOST: mysql, DB_NAME: aegis_staging, DB_PASSWORD: "${MYSQL_ROOT_PASSWORD}" }
+  mysql:
+    image: mysql:8.4
+    environment: { MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}" }
+    volumes: ["mysql_data:/var/lib/mysql", "./db:/docker-entrypoint-initdb.d:ro"]
+    networks: [aegis_net]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+networks: { aegis_net: { driver: bridge } }
+volumes: { mysql_data: }
